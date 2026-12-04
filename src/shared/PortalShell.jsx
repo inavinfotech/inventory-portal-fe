@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import { PortalLogoBadge } from "./PortalLogo";
 
 function getInitials(user) {
   const name = user?.full_name || user?.name || user?.email || "AD";
@@ -93,9 +94,7 @@ export function PortalShell({
             collapsed ? "lg:cursor-pointer" : "cursor-default"
           }`}
         >
-          <div className="w-7 h-7 rounded-lg bg-[#141517] text-white flex items-center justify-center shrink-0">
-            <PortalIcon className="w-4 h-4" strokeWidth={1.75} />
-          </div>
+          <PortalLogoBadge size="sm" />
           {!collapsed && (
             <div className="min-w-0 leading-tight text-left">
               <div className="text-[14px] font-bold tracking-tight text-[#141517] truncate">
@@ -365,7 +364,7 @@ export function PortalShell({
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8 custom-scrollbar">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8 lg:py-6 custom-scrollbar">
           <div className="w-full">{children || <Outlet />}</div>
         </main>
       </div>

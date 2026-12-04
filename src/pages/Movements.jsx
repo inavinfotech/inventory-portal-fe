@@ -53,13 +53,13 @@ const Movements = () => {
   }, [filteredMovements, currentPage, itemsPerPage]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6.5rem)] lg:h-[calc(100vh-7.5rem)] gap-4 overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-6.5rem)] gap-4 overflow-hidden">
       <div className="shrink-0 flex items-center justify-between">
         <div>
-          <h3 className="text-xl font-semibold text-gray-900 tracking-tight">
+          <h1 className="portal-h1">
             Stock Audit Trail
-          </h3>
-          <p className="text-sm text-gray-500 mt-0.5">
+          </h1>
+          <p className="portal-subtitle">
             Verifiable ledger of all warehouse inbound and outbound traffic
           </p>
         </div>

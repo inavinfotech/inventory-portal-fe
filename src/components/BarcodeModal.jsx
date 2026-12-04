@@ -134,7 +134,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
         {/* Left: Barcode Display Card */}
         <div className="flex-1 flex flex-col items-center justify-center bg-[#FAFAFA] border border-[#EAECEF] rounded-xl p-6 relative">
           <div className="text-center mb-6">
-            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
+            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest block mb-1">
               Barcode Label Preview
             </span>
             <h4 className="text-sm font-bold text-gray-900 max-w-[280px] truncate">
@@ -145,7 +145,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
             </span>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/60 flex items-center justify-center max-w-full overflow-hidden transition-all duration-300">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-[#EAECEF]/60 flex items-center justify-center max-w-full overflow-hidden transition-all duration-300">
             {error ? (
               <div className="text-center p-4 text-rose-500 max-w-[260px]">
                 <p className="text-xs font-bold uppercase tracking-wide mb-1">Incompatible Format</p>
@@ -161,7 +161,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
               type="button"
               onClick={downloadBarcode}
               disabled={!!error}
-              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-gray-900 text-gray-700 hover:text-gray-900 text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 disabled:pointer-events-none active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-[#EAECEF] hover:border-gray-900 text-gray-700 hover:text-gray-900 text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 disabled:pointer-events-none active:scale-95"
             >
               <Download className="h-3.5 w-3.5" /> Download PNG
             </button>
@@ -169,7 +169,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
               type="button"
               onClick={copyToClipboard}
               disabled={!!error}
-              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-gray-900 text-gray-700 hover:text-gray-900 text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 disabled:pointer-events-none active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-[#EAECEF] hover:border-gray-900 text-gray-700 hover:text-gray-900 text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 disabled:pointer-events-none active:scale-95"
             >
               {copied ? (
                 <>
@@ -195,9 +195,9 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
         {/* Right: Barcode Customizer Settings */}
         <div className="w-full md:w-80 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-6 border-b border-gray-100 pb-4">
+            <div className="flex items-center gap-2 mb-6 border-b border-[#EAECEF] pb-4">
               <Settings className="h-4 w-4 text-gray-400" />
-              <h3 className="text-sm font-black text-gray-900 uppercase tracking-widest">
+              <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-widest">
                 Label Configurator
               </h3>
             </div>
@@ -205,13 +205,13 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
             <div className="space-y-5">
               {/* Barcode Standard */}
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">
+                <label className="text-[11px] font-bold text-gray-400 uppercase ml-1">
                   Encoding Format
                 </label>
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200/80 rounded-xl text-sm font-semibold text-gray-900 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all"
+                  className="w-full px-3 py-2 bg-gray-50 border border-[#EAECEF]/80 rounded-xl text-sm font-semibold text-gray-900 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all"
                 >
                   <option value="CODE128">CODE128 (Recommended)</option>
                   <option value="CODE39">CODE39 (Alphanumeric)</option>
@@ -223,7 +223,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
 
               {/* Bar Width */}
               <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase px-1">
+                <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase px-1">
                   <span>Bar Width</span>
                   <span className="text-gray-900">{width}px</span>
                 </div>
@@ -240,7 +240,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
 
               {/* Barcode Height */}
               <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase px-1">
+                <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase px-1">
                   <span>Barcode Height</span>
                   <span className="text-gray-900">{height}px</span>
                 </div>
@@ -256,10 +256,10 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
               </div>
 
               {/* Display Text Toggle */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-[#EAECEF]">
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-gray-900">Show text label</span>
-                  <span className="text-[10px] text-gray-400 font-medium">Print SKU characters under barcode</span>
+                  <span className="text-[11px] text-gray-400 font-medium">Print SKU characters under barcode</span>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -274,7 +274,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
             </div>
           </div>
 
-          <div className="mt-8 text-[10px] text-gray-400 leading-normal border-t border-gray-100 pt-4">
+          <div className="mt-8 text-[11px] text-gray-400 leading-normal border-t border-[#EAECEF] pt-4">
             Generated barcodes comply with international auto-ID standards. Ensure printing is set to 100% scale for scanning reliability.
           </div>
         </div>

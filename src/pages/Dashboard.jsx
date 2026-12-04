@@ -49,10 +49,17 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <div>
+        <h1 className="portal-h1">Inventory Overview</h1>
+        <p className="portal-subtitle">
+          Warehouse capacity, stock health, and reservation activity at a glance
+        </p>
+      </div>
+
       {/* Top Quick-Action Pastel Strip (Reference Image Top Row) */}
       <section className="space-y-3">
-        <p className="text-xs font-medium text-gray-500">Warehouse Hub</p>
+        <h2 className="portal-h2 text-gray-500">Warehouse Hub</h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <Link
             to="/inventory"

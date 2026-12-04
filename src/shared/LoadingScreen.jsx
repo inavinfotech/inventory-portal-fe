@@ -1,4 +1,5 @@
 import React from "react";
+import { PortalLogo } from "./PortalLogo";
 
 /**
  * Unified minimalist loading state for Suspense route transitions,
@@ -35,10 +36,10 @@ export function LoadingScreen({
       aria-live="polite"
     >
       <div className="portal-card bg-white border border-[#EAECEF] rounded-xl px-6 py-5 flex items-center gap-4 max-w-xs w-full justify-center">
-        <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+        <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
           <span className="absolute inset-0 rounded-full border-2 border-[#EAECEF]" />
           <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#141517] animate-spin" />
-          <span className="w-2 h-2 rounded-full bg-[#141517] opacity-80" />
+          <PortalLogo className="w-4 h-4 text-[#141517]" strokeWidth={2.1} />
         </div>
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-[#141517] tracking-tight leading-snug truncate">

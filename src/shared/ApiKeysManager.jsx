@@ -186,8 +186,8 @@ export function ApiKeysManager({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-medium tracking-tight text-[#141517]">{title}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{subtitle}</p>
+          <h2 className="portal-h1">{title}</h2>
+          <p className="portal-subtitle">{subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <button

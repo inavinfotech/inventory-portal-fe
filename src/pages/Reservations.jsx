@@ -46,12 +46,12 @@ const Reservations = () => {
   }, [reservations, currentPage, itemsPerPage]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6.5rem)] lg:h-[calc(100vh-7.5rem)] gap-4 overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-6rem)] lg:h-[calc(100vh-6.5rem)] gap-4 overflow-hidden">
       <div className="shrink-0">
-        <h3 className="text-xl font-semibold text-gray-900 tracking-tight">
+        <h1 className="portal-h1">
           Pending Reservations
-        </h3>
-        <p className="text-sm text-gray-500 mt-0.5">
+        </h1>
+        <p className="portal-subtitle">
           Manage temporary stock holds for incoming orders
         </p>
       </div>
@@ -88,7 +88,7 @@ const Reservations = () => {
                               ? "bg-amber-50 text-amber-700 border border-amber-200"
                               : r.status === "CONFIRMED"
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-gray-100 text-gray-500 border border-gray-200"
+                                : "bg-gray-100 text-gray-500 border border-[#EAECEF]"
                           }`}
                         >
                           {r.status === "RESERVED" ? (

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Layers, Lock, Mail, Eye, EyeOff } from "lucide-react";
+import { PortalLogoBadge } from "./PortalLogo";
 
 export function LoginView({
   portalName = "Portal",
@@ -31,9 +32,7 @@ export function LoginView({
     <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-xl border border-[#EAECEF] p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-10 h-10 rounded-lg bg-[#141517] text-white flex items-center justify-center">
-            <Icon className="w-5 h-5" strokeWidth={1.75} />
-          </div>
+          <PortalLogoBadge size="lg" />
           <h1 className="text-xl font-semibold tracking-tight text-[#141517]">{portalName}</h1>
           <p className="text-sm text-zinc-500">{subtitle}</p>
         </div>
