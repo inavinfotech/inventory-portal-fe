@@ -119,23 +119,20 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-70 flex items-center justify-center bg-gray-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-3xl rounded-3xl p-6 md:p-8 shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col md:flex-row gap-8 relative overflow-hidden border border-gray-100">
-        
-        {/* Background glow */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gray-100 rounded-full opacity-30 -mr-10 -mt-10 blur-xl pointer-events-none"></div>
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+      <div className="bg-white w-full max-w-3xl rounded-xl p-6 md:p-7 flex flex-col md:flex-row gap-6 relative overflow-hidden border border-[#EAECEF]">
 
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-2xl transition-all z-10"
+          className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-900 hover:bg-[#F4F5F6] rounded-lg transition-colors z-10"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
         {/* Left: Barcode Display Card */}
-        <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 border border-gray-100 rounded-2xl p-6 relative">
+        <div className="flex-1 flex flex-col items-center justify-center bg-[#FAFAFA] border border-[#EAECEF] rounded-xl p-6 relative">
           <div className="text-center mb-6">
             <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">
               Barcode Label Preview
@@ -188,7 +185,7 @@ const BarcodeModal = ({ isOpen, onClose, sku, productName, title, price }) => {
               type="button"
               onClick={printBarcode}
               disabled={!!error}
-              className="flex items-center gap-1.5 px-4 py-2 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:pointer-events-none active:scale-95"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#141517] hover:bg-zinc-800 text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
               <Printer className="h-3.5 w-3.5" /> Print Label
             </button>

@@ -35,6 +35,7 @@ import {
 import { inventoryService } from "../services/api";
 import { generateVariantSku, sanitizeSkuInput } from "../utils/skuGenerator";
 import BarcodeModal from "../components/BarcodeModal";
+import { LoadingScreen } from "../shared";
 
 const ProductDetailPage = () => {
   const { productId } = useParams();
@@ -395,16 +396,7 @@ const ProductDetailPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-gray-50/30">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-gray-900 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-gray-500 font-bold tracking-widest uppercase text-xs">
-            Analyzing Inventory Data...
-          </p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen label="Loading product details" />;
   }
 
   if (error || !product) {
@@ -432,14 +424,14 @@ const ProductDetailPage = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-[#EAECEF]">
+        <div className="flex items-center gap-3.5">
           <button
             onClick={() => navigate("/inventory")}
-            className="w-11 h-11 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-all shadow-2xs shrink-0 cursor-pointer"
+            className="w-10 h-10 rounded-lg bg-white border border-[#EAECEF] flex items-center justify-center text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors shrink-0 cursor-pointer"
             title="Back to Inventory"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="space-y-1">
             {isEditingDetails ? (
@@ -512,10 +504,10 @@ const ProductDetailPage = () => {
           <button
             type="button"
             onClick={() => setIsEditingDetails(!isEditingDetails)}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
               isEditingDetails
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "bg-white text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 border border-gray-200/80 shadow-2xs"
+                ? "bg-[#141517] text-white"
+                : "bg-white text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-[#EAECEF]"
             }`}
             title={isEditingDetails ? "Close Edit Info" : "Edit Product Info"}
           >
@@ -535,7 +527,7 @@ const ProductDetailPage = () => {
                   : product.price,
               })
             }
-            className="w-10 h-10 rounded-xl bg-white text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 border border-gray-200/80 flex items-center justify-center transition-all shadow-2xs cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-[#EAECEF] flex items-center justify-center transition-colors cursor-pointer"
             title="Barcode Generator"
           >
             <Barcode className="h-4 w-4" />
@@ -543,7 +535,7 @@ const ProductDetailPage = () => {
 
           <Link
             to="/movements"
-            className="w-10 h-10 rounded-xl bg-white text-gray-600 hover:text-blue-600 hover:bg-blue-50 border border-gray-200/80 flex items-center justify-center transition-all shadow-2xs cursor-pointer"
+            className="w-9 h-9 rounded-lg bg-white text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-[#EAECEF] flex items-center justify-center transition-colors cursor-pointer"
             title="View Stock Movements"
           >
             <History className="h-4 w-4" />
@@ -608,11 +600,11 @@ const ProductDetailPage = () => {
 
       {/* EDIT PRODUCT DETAILS PANEL (Toggled by isEditingDetails) */}
       {isEditingDetails && (
-        <section className="bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/40 rounded-3xl border border-indigo-100/80 p-6 md:p-8 shadow-sm space-y-6 animate-in slide-in-from-top-2 duration-300">
-          <div className="flex items-center justify-between border-b border-indigo-100 pb-4">
+        <section className="banner-pastel-lavender rounded-xl p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-[#EAECEF] pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
-                <Edit3 className="h-5 w-5" />
+              <div className="w-9 h-9 rounded-lg bg-[#141517] text-white flex items-center justify-center">
+                <Edit3 className="h-4 w-4" />
               </div>
               <div>
                 <h3 className="text-base font-black text-gray-900">Edit Product Identity & Catalog Metadata</h3>

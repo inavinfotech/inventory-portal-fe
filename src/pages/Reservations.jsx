@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
-  CalendarClock,
   Loader2,
   CheckCircle2,
   XCircle,
   Clock,
-  ArrowRight,
-  ShieldCheck,
 } from "lucide-react";
 import { reservationService } from "../services/api";
+import { PaginationBar, LoadingScreen } from "../shared";
 
 const Reservations = () => {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   useEffect(() => {
     fetchReservations();
@@ -40,60 +40,55 @@ const Reservations = () => {
     }
   };
 
+  const paginatedReservations = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return reservations.slice(start, start + itemsPerPage);
+  }, [reservations, currentPage, itemsPerPage]);
+
   return (
-    <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500">
-      <div>
-        <h3 className="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
-          <CalendarClock className="h-7 w-7 text-amber-500" />
+    <div className="flex flex-col h-[calc(100vh-6.5rem)] lg:h-[calc(100vh-7.5rem)] gap-4 overflow-hidden">
+      <div className="shrink-0">
+        <h3 className="text-xl font-semibold text-gray-900 tracking-tight">
           Pending Reservations
         </h3>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-gray-500 mt-0.5">
           Manage temporary stock holds for incoming orders
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        {loading ? (
-          <div className="flex h-64 items-center justify-center text-gray-400 gap-2">
-            <Loader2 className="h-8 w-8 animate-spin text-amber-500" />{" "}
-            Gathering Reservations...
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
+      <div className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-[#EAECEF] overflow-hidden">
+        <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+          {loading ? (
+            <LoadingScreen label="Loading reservations" />
+          ) : (
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100 text-[10px] uppercase font-black text-gray-400 tracking-widest">
+              <thead className="sticky top-0 z-10 bg-[#FAFAFA] border-b border-[#EAECEF] text-[11px] uppercase font-medium text-gray-500 tracking-wider">
                 <tr>
-                  <th className="px-6 py-4">Status & State</th>
-                  <th className="px-6 py-4">Product Identity</th>
-                  <th className="px-6 py-4">Reserved Quantity</th>
-                  <th className="px-6 py-4">Timestamp</th>
-                  <th className="px-6 py-4 text-right">Fulfillment</th>
+                  <th className="px-6 py-3.5">Status &amp; State</th>
+                  <th className="px-6 py-3.5">Product Identity</th>
+                  <th className="px-6 py-3.5">Reserved Quantity</th>
+                  <th className="px-6 py-3.5">Timestamp</th>
+                  <th className="px-6 py-3.5 text-right">Fulfillment</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
-                {reservations.length === 0 ? (
+              <tbody className="divide-y divide-[#EAECEF]">
+                {paginatedReservations.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan="5"
-                      className="px-6 py-12 text-center text-gray-400 italic"
-                    >
+                    <td colSpan="5" className="px-6 py-12 text-center text-gray-400">
                       No active reservations found.
                     </td>
                   </tr>
                 ) : (
-                  reservations.map((r) => (
-                    <tr
-                      key={r.id}
-                      className="group hover:bg-gray-50/50 transition-colors"
-                    >
-                      <td className="px-6 py-4 text-gray-300 group-hover:text-gray-400 transition-colors">
+                  paginatedReservations.map((r) => (
+                    <tr key={r.id} className="group hover:bg-gray-50/50 transition-colors">
+                      <td className="px-6 py-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                             r.status === "RESERVED"
-                              ? "bg-amber-100 text-amber-700"
+                              ? "bg-amber-50 text-amber-700 border border-amber-200"
                               : r.status === "CONFIRMED"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-gray-100 text-gray-400"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                : "bg-gray-100 text-gray-500 border border-gray-200"
                           }`}
                         >
                           {r.status === "RESERVED" ? (
@@ -108,38 +103,38 @@ const Reservations = () => {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col">
-                          <span className="font-bold text-gray-900">
+                          <span className="font-semibold text-gray-900">
                             Product #{r.product_id}
                           </span>
-                          <span className="text-[10px] text-gray-400 font-mono italic">
+                          <span className="text-[11px] text-gray-400 font-mono">
                             Internal Ref System
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-black text-gray-900">
+                      <td className="px-6 py-4 font-semibold text-gray-900 tabular-nums">
                         {r.quantity} units
                       </td>
-                      <td className="px-6 py-4 text-gray-400 text-xs">
+                      <td className="px-6 py-4 text-gray-500 text-xs tabular-nums">
                         {new Date(r.created_at).toLocaleString()}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {r.status === "RESERVED" ? (
-                          <div className="flex items-center justify-end gap-3 opacity-40 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleAction(r.id, "confirm")}
-                              className="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/10"
+                              className="px-3 py-1.5 bg-[#141517] text-white rounded-lg text-xs font-medium hover:bg-zinc-800 transition-colors"
                             >
                               Confirm
                             </button>
                             <button
                               onClick={() => handleAction(r.id, "release")}
-                              className="px-4 py-1.5 text-rose-600 font-bold hover:bg-rose-50 rounded-lg text-xs transition-all border border-rose-100"
+                              className="px-3 py-1.5 text-rose-600 font-medium hover:bg-rose-50 rounded-lg text-xs transition-colors border border-[#EAECEF]"
                             >
                               Release
                             </button>
                           </div>
                         ) : (
-                          <span className="text-gray-300 italic text-[10px] font-bold">
+                          <span className="text-gray-300 text-[11px] font-semibold">
                             LOCKED
                           </span>
                         )}
@@ -149,8 +144,21 @@ const Reservations = () => {
                 )}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
+        </div>
+
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={reservations.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(n) => {
+            setItemsPerPage(n);
+            setCurrentPage(1);
+          }}
+          itemLabel="reservations"
+          loading={loading}
+        />
       </div>
     </div>
   );

@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #f4f4f5;
+  --color-primary-100: #e4e4e7;
+  --color-primary-200: #d4d4d8;
+  --color-primary-300: #a1a1aa;
+  --color-primary-400: #71717a;
+  --color-primary-500: #3f3f46;
+  --color-primary-600: #141517;
+  --color-primary-700: #27272a;
+  --color-primary-800: #18181b;
+  --color-primary-900: #111113;
+  --color-primary-950: #09090b;
+
+  --color-sidebar: #ffffff;
+  --color-sidebar-hover: #f4f5f6;
+  --color-sidebar-active: #f4f5f6;
+
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --surface-canvas: #ffffff;
+  --surface-card: #ffffff;
+  --surface-muted: #fafafa;
+  --surface-pill: #f4f5f6;
+  --surface-border: #eaecef;
+  --text-primary: #141517;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] {
+  --surface-canvas: #09090b;
+  --surface-card: #111113;
+  --surface-muted: #18181b;
+  --surface-pill: #27272a;
+  --surface-border: #27272a;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+.banner-pastel-lavender {
+  background: linear-gradient(135deg, #eef4ff 0%, #f5eeff 100%);
+  border: 1px solid #e7e9f5;
+}
+
+.banner-pastel-sand {
+  background: linear-gradient(135deg, #f9f1df 0%, #f4e7c8 100%);
+  border: 1px solid #ecdec0;
+}
+
+[data-theme="dark"] .banner-pastel-lavender {
+  background: linear-gradient(135deg, #171a26 0%, #1e1829 100%);
+  border-color: #27272a;
+}
+
+[data-theme="dark"] .banner-pastel-sand {
+  background: linear-gradient(135deg, #1f1b14 0%, #262015 100%);
+  border-color: #322b1e;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .portal-canvas {
+  background-color: var(--surface-canvas) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .portal-sidebar,
+[data-theme="dark"] .portal-header,
+[data-theme="dark"] .portal-card {
+  background-color: var(--surface-card) !important;
+  border-color: var(--surface-border) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .bg-white {
+  background-color: #111113;
+}
+
+[data-theme="dark"] .bg-gray-50,
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-\[\#FAFAFA\],
+[data-theme="dark"] .bg-\[\#F4F5F6\] {
+  background-color: #18181b;
+}
+
+[data-theme="dark"] .border-gray-100,
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-\[\#EAECEF\] {
+  border-color: #27272a;
+}
+
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-\[\#141517\] {
+  color: #fafafa;
+}
+
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-slate-600 {
+  color: #a1a1aa;
+}
+
+[data-theme="dark"] .bg-primary-600,
+[data-theme="dark"] .bg-\[\#141517\] {
+  background-color: #fafafa !important;
+  color: #09090b !important;
+}
+
+[data-theme="dark"] .bg-primary-600:hover,
+[data-theme="dark"] .bg-\[\#141517\]:hover {
+  background-color: #e4e4e7 !important;
+}
+
+[data-theme="dark"] .bg-primary-50 {
+  background-color: #27272a !important;
+  color: #fafafa !important;
+}
+
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #fafafa;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #e4e4e7;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: shake 0.35s ease-in-out;
+}

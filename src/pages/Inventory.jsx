@@ -32,6 +32,7 @@ import {
 import { inventoryService } from "../services/api";
 import { generateProductSku, generateVariantSku, sanitizeSkuInput, isSkuValid } from "../utils/skuGenerator";
 import BarcodeModal from "../components/BarcodeModal";
+import { PaginationBar, LoadingScreen } from "../shared";
 
 const Inventory = () => {
   const navigate = useNavigate();
@@ -327,6 +328,7 @@ const Inventory = () => {
   const handleSaveAllStockChanges = async () => {
     try {
       setIsSavingStock(true);
+      const tasks = [];
       for (const p of products) {
         const origP = originalProducts.find((o) => o.id === p.id);
         if (!origP) continue;
@@ -354,15 +356,16 @@ const Inventory = () => {
           if (!p.variants || p.variants.length === 0) {
             const diff = parseInt(p.stock || 0) - parseInt(origP.stock || 0);
             if (diff > 0) {
-              await inventoryService.addStock({ product_id: p.id, quantity: diff });
+              tasks.push(inventoryService.addStock({ product_id: p.id, quantity: diff }));
             } else if (diff < 0) {
-              await inventoryService.removeStock({ product_id: p.id, quantity: Math.abs(diff) });
+              tasks.push(inventoryService.removeStock({ product_id: p.id, quantity: Math.abs(diff) }));
             }
           } else {
-            await inventoryService.updateProduct(p.id, payload);
+            tasks.push(inventoryService.updateProduct(p.id, payload));
           }
         }
       }
+      await Promise.all(tasks);
 
       await fetchInventory();
       window.dispatchEvent(new Event("stock-updated"));
@@ -548,22 +551,16 @@ const Inventory = () => {
     handleVariantStockUpdateLocal(productId, variantId, amount);
   };
 
-  if (loading)
-    return (
-      <div className="flex h-64 items-center justify-center text-gray-400 gap-2 font-medium">
-        <Loader2 className="h-6 w-6 animate-spin text-primary-500" /> Gathering
-        Inventory Data...
-      </div>
-    );
+  if (loading) return <LoadingScreen label="Loading warehouse inventory" />;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-700">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col h-[calc(100vh-6.5rem)] lg:h-[calc(100vh-7.5rem)] gap-4 overflow-hidden">
+      <div className="shrink-0 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-2xl font-black text-gray-900 tracking-tight">
+          <h3 className="text-xl font-semibold text-gray-900 tracking-tight">
             Warehouse Inventory
           </h3>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 mt-0.5">
             Real-time stock monitoring and replenishment
           </p>
         </div>
@@ -580,7 +577,7 @@ const Inventory = () => {
               });
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-black shadow-lg shadow-gray-900/10 transition-all active:scale-95"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#141517] px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
           >
             <Plus className="h-4 w-4" /> Add Product
           </button>
@@ -588,14 +585,14 @@ const Inventory = () => {
       </div>
 
       {hasPendingStockChanges && (
-        <div className="bg-indigo-900 text-white p-4 rounded-2xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in slide-in-from-top-4 duration-200 border border-indigo-700">
+        <div className="shrink-0 banner-pastel-sand p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-800 flex items-center justify-center text-amber-400 font-bold text-xs shrink-0 shadow-inner">
-              <Sparkles className="h-5 w-5" />
+            <div className="w-9 h-9 rounded-lg bg-white/80 border border-[#E6D7B7] flex items-center justify-center text-gray-800 shrink-0">
+              <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h4 className="text-sm font-black text-white">Unsaved Stock Modifications</h4>
-              <p className="text-xs text-indigo-200 font-medium">
+              <h4 className="text-sm font-semibold text-gray-900">Unsaved Stock Modifications</h4>
+              <p className="text-xs text-gray-600">
                 You have pending stock level edits in draft. Click Save Stock Changes to persist to database.
               </p>
             </div>
@@ -603,14 +600,14 @@ const Inventory = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setProducts(JSON.parse(JSON.stringify(originalProducts)))}
-              className="px-3.5 py-2 bg-indigo-800/80 hover:bg-indigo-800 text-indigo-200 rounded-xl text-xs font-bold transition-all border border-indigo-700/60 cursor-pointer"
+              className="px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-lg text-xs font-medium transition-colors border border-[#EAECEF] cursor-pointer"
             >
               Discard
             </button>
             <button
               onClick={handleSaveAllStockChanges}
               disabled={isSavingStock}
-              className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-95"
+              className="px-4 py-2 bg-[#141517] hover:bg-zinc-800 text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isSavingStock ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -624,19 +621,19 @@ const Inventory = () => {
       )}
 
       {error && (
-        <div className="rounded-2xl bg-rose-50 p-4 text-rose-700 text-sm border border-rose-100 italic flex items-center gap-2">
+        <div className="rounded-xl bg-rose-50 p-4 text-rose-700 text-sm border border-rose-200 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4" /> {error}
         </div>
       )}
 
       {/* Filters & Search */}
-      <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm border border-gray-100 sm:flex-row sm:items-center">
+      <div className="shrink-0 flex flex-col gap-4 rounded-xl bg-white p-3.5 border border-[#EAECEF] sm:flex-row sm:items-center">
         <div className="relative flex-1 group">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             placeholder="Search products by SKU, name or location..."
-            className="w-full rounded-xl bg-gray-50 border-none pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-primary-500/20 outline-none transition-all"
+            className="w-full rounded-lg bg-white border border-[#EAECEF] pl-10 pr-4 py-2 text-sm focus:border-[#141517] outline-none transition-colors"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
@@ -647,10 +644,10 @@ const Inventory = () => {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-gray-100">
-        <div className="overflow-x-auto">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl bg-white border border-[#EAECEF]">
+        <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
+            <thead className="sticky top-0 z-10 bg-[#FAFAFA] text-[11px] font-medium text-gray-500 uppercase tracking-wider border-b border-[#EAECEF]">
               <tr>
                 <th className="px-6 py-4">Product Assets & Info</th>
                 <th className="px-6 py-4">Financials</th>
@@ -810,14 +807,14 @@ const Inventory = () => {
                             )}
                             <button
                               onClick={() => handleShowEdit(product)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-blue-100"
+                              className="p-2 text-gray-600 hover:bg-[#F4F5F6] rounded-lg transition-colors border border-[#EAECEF]"
                               title="Edit Product Details & Cover Image"
                             >
                               <Edit3 className="h-4 w-4" />
                             </button>
                             <button
                               onClick={() => setBarcodeModal({ sku: product.sku, title: product.name, price: product.base_price ?? product.price })}
-                              className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-indigo-100"
+                              className="p-2 text-gray-600 hover:bg-[#F4F5F6] rounded-lg transition-colors border border-[#EAECEF]"
                               title="View & Download Barcode"
                             >
                               <Barcode className="h-4 w-4" />
@@ -987,98 +984,15 @@ const Inventory = () => {
           </table>
         </div>
 
-        {/* Pagination Footer */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 bg-white border-t border-gray-100">
-          {/* Item Range Info */}
-          <div className="text-xs font-semibold text-gray-500">
-            Showing{" "}
-            <span className="font-bold text-gray-900">
-              {totalProducts === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-bold text-gray-900">
-              {Math.min(currentPage * itemsPerPage, totalProducts)}
-            </span>{" "}
-            of <span className="font-bold text-gray-900">{totalProducts}</span> products
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            {/* Items Per Page Selector */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 font-medium">Rows per page:</span>
-              <select
-                value={itemsPerPage}
-                onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
-                className="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </div>
-
-            {/* Page Buttons */}
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => handlePageChange(1)}
-                disabled={currentPage <= 1 || loading}
-                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                title="First Page"
-              >
-                <ChevronsLeft className="h-4 w-4" />
-              </button>
-
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage <= 1 || loading}
-                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                title="Previous Page"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-
-              {getPageNumbers(currentPage, Math.ceil(totalProducts / itemsPerPage) || 1).map((pg, idx) => (
-                pg === '...' ? (
-                  <span key={`ellipsis-${idx}`} className="px-2 text-xs text-gray-400 font-medium">
-                    ...
-                  </span>
-                ) : (
-                  <button
-                    key={pg}
-                    onClick={() => handlePageChange(pg)}
-                    disabled={loading}
-                    className={`min-w-[32px] h-8 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                      currentPage === pg
-                        ? "bg-gray-900 text-white shadow-sm"
-                        : "text-gray-600 hover:bg-gray-100"
-                    }`}
-                  >
-                    {pg}
-                  </button>
-                )
-              ))}
-
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage >= Math.ceil(totalProducts / itemsPerPage) || loading}
-                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                title="Next Page"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-
-              <button
-                onClick={() => handlePageChange(Math.ceil(totalProducts / itemsPerPage))}
-                disabled={currentPage >= Math.ceil(totalProducts / itemsPerPage) || loading}
-                className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer disabled:cursor-not-allowed"
-                title="Last Page"
-              >
-                <ChevronsRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <PaginationBar
+          currentPage={currentPage}
+          totalItems={totalProducts}
+          itemsPerPage={itemsPerPage}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleItemsPerPageChange}
+          itemLabel="products"
+          loading={loading}
+        />
       </div>
 
       {/* Add Product Modal */}
@@ -1984,7 +1898,7 @@ const Inventory = () => {
               <button
                 onClick={handleUpdateProduct}
                 disabled={isUploading}
-                className="flex-1 py-4 bg-gray-900 text-white rounded-2xl font-black shadow-xl shadow-gray-900/10 hover:bg-black transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+                className="flex-1 py-3 bg-[#141517] text-white rounded-lg text-sm font-medium hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isUploading ? (
                   <>
@@ -2001,45 +1915,45 @@ const Inventory = () => {
 
       {/* Manual Adjustment Modal */}
       {showAdjustmentModal && selectedProduct && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl animate-in zoom-in-95 duration-200">
-            <h3 className="text-xl font-black text-gray-900 mb-2">
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-white w-full max-w-sm rounded-xl border border-[#EAECEF] p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-1">
               {selectedVariant
                 ? `Adjust Variant: ${formatVariantTitle(selectedVariant)}`
                 : "Manual Adjustment"}
             </h3>
-            <p className="text-xs text-gray-500 mb-6 font-medium">
+            <p className="text-xs text-gray-500 mb-5">
               Update the current stock level for
-              <span className="font-bold text-gray-900 mx-1">
+              <span className="font-semibold text-gray-900 mx-1">
                 {selectedVariant ? selectedVariant.sku : selectedProduct.sku}
               </span>
             </p>
 
             <div className="space-y-4">
               <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                <label className="text-xs font-medium text-gray-700">
                   New Total Quantity
                 </label>
                 <input
                   type="number"
                   placeholder="e.g. 100"
-                  className="w-full mt-2 px-6 py-4 bg-gray-50 border-none rounded-2xl font-black text-xl focus:ring-2 focus:ring-primary-500/20 outline-none"
+                  className="w-full mt-1.5 px-3.5 py-2.5 bg-white border border-[#EAECEF] rounded-lg font-semibold text-base focus:border-[#141517] outline-none tabular-nums"
                   value={adjustmentAmount}
                   onChange={(e) => setAdjustmentAmount(e.target.value)}
                   autoFocus
                 />
               </div>
 
-              <div className="flex gap-3 pt-4">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   onClick={() => setShowAdjustmentModal(false)}
-                  className="flex-1 py-4 text-gray-400 font-bold hover:bg-gray-50 rounded-2xl transition-colors"
+                  className="flex-1 py-2.5 border border-[#EAECEF] text-gray-700 font-medium hover:bg-gray-50 rounded-lg transition-colors text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleManualAdjustment}
-                  className="flex-1 py-4 bg-primary-600 text-white rounded-2xl font-black shadow-lg shadow-primary-500/30 hover:bg-primary-700 transition-all active:scale-95"
+                  className="flex-1 py-2.5 bg-[#141517] text-white rounded-lg font-medium hover:bg-zinc-800 transition-colors text-sm"
                 >
                   Apply
                 </button>

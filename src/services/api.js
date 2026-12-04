@@ -8,7 +8,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("adminToken");
+  const token = localStorage.getItem("portal_token") || localStorage.getItem("adminToken");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -21,7 +21,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("adminToken");
-      // The basename is /inventory, so the login page is at /inventory/login
+      localStorage.removeItem("portal_token");
       if (!window.location.pathname.endsWith("/login")) {
         window.location.href = "/inventory/login";
       }
