@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from "lucide-react";
+import { formatApiError } from "./apiClient";
 
 const ToastContext = createContext(null);
 
@@ -26,8 +27,12 @@ export function ToastProvider({ children }) {
 
   const addToast = useCallback(
     (message, type = "info", duration = 3500) => {
+      const normalizedMessage =
+        typeof message === "string"
+          ? message
+          : formatApiError(message, "Something went wrong");
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-4), { id, message, type }]);
+      setToasts((prev) => [...prev.slice(-4), { id, message: normalizedMessage, type }]);
       if (duration > 0) {
         setTimeout(() => removeToast(id), duration);
       }

@@ -13,6 +13,7 @@ export { LoginView } from "./LoginView";
 export { usePortalQuery, invalidatePortalQueries } from "./queryCache";
 export {
   createPortalApiClient,
+  formatApiError,
   getStoredToken,
   setStoredAuth,
   getStoredUser,

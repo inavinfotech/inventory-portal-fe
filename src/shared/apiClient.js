@@ -41,6 +41,35 @@ export function clearStoredAuth() {
   );
 }
 
+export function formatApiError(errOrDetail, fallback = "An unexpected error occurred") {
+  const detail =
+    errOrDetail && typeof errOrDetail === "object" && "response" in errOrDetail
+      ? errOrDetail?.response?.data?.detail
+      : errOrDetail;
+
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object") {
+          return item.msg || item.message || JSON.stringify(item);
+        }
+        return String(item);
+      })
+      .filter(Boolean);
+    if (msgs.length > 0) return msgs.join("; ");
+  }
+  if (detail && typeof detail === "object") {
+    if (typeof detail.msg === "string" && detail.msg.trim()) return detail.msg;
+    if (typeof detail.message === "string" && detail.message.trim()) return detail.message;
+  }
+  if (typeof errOrDetail?.message === "string" && errOrDetail.message.trim()) {
+    return errOrDetail.message;
+  }
+  return fallback;
+}
+
 export function createPortalApiClient(baseURL, loginPath = "/login") {
   const client = axios.create({
     baseURL,

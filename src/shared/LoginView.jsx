@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Layers, Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { PortalLogoBadge } from "./PortalLogo";
+import { formatApiError } from "./apiClient";
 
 export function LoginView({
   portalName = "Portal",
@@ -22,7 +23,7 @@ export function LoginView({
     try {
       await onSubmit({ email: email.trim(), password });
     } catch (err) {
-      setError(err?.response?.data?.detail || err?.message || "Invalid credentials");
+      setError(formatApiError(err, "Invalid credentials"));
     } finally {
       setLoading(false);
     }
