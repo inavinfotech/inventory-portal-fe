@@ -5,6 +5,10 @@ import {
   CalendarClock,
   AlertTriangle,
   ArrowRight,
+  ArrowDownLeft,
+  ArrowUpRight,
+  SlidersHorizontal,
+  CheckCircle2,
   Box,
   Key,
 } from "lucide-react";
@@ -12,9 +16,69 @@ import { inventoryService } from "../services/api";
 import { Link } from "react-router-dom";
 import { StatCard } from "../shared";
 
+const STOCK_STATUS_STYLES = {
+  OUT_OF_STOCK: {
+    label: "Out of Stock",
+    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+    barClass: "bg-rose-500",
+  },
+  LOW_STOCK: {
+    label: "Low Stock",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+    barClass: "bg-amber-500",
+  },
+  HEALTHY: {
+    label: "Healthy",
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    barClass: "bg-[#141517]",
+  },
+};
+
+const MOVEMENT_STYLES = {
+  IN: {
+    label: "Stock In",
+    prefix: "+",
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    Icon: ArrowDownLeft,
+  },
+  OUT: {
+    label: "Stock Out",
+    prefix: "-",
+    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+    Icon: ArrowUpRight,
+  },
+  ADJUST: {
+    label: "Adjusted",
+    prefix: "",
+    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+    Icon: SlidersHorizontal,
+  },
+};
+
+const formatCurrency = (amount) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(amount || 0));
+
+const formatMovementTime = (timestamp) => {
+  if (!timestamp) return "";
+  const normalized = timestamp.includes("T") ? timestamp : `${timestamp.replace(" ", "T")}Z`;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("health");
 
   useEffect(() => {
     fetchStats();
@@ -149,59 +213,249 @@ const Dashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Stock Distribution */}
-        <div className="lg:col-span-8 bg-white border border-[#EAECEF] rounded-xl overflow-hidden flex flex-col min-h-[320px]">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAECEF]">
-            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Package className="text-gray-500 w-4 h-4" />
-              Stock Distribution
-            </h3>
+        {/* Inventory Health & Stock Breakdown */}
+        <div className="lg:col-span-8 bg-white border border-[#EAECEF] rounded-xl overflow-hidden flex flex-col min-h-[340px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-[#EAECEF]">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                <Package className="text-gray-500 w-4 h-4" />
+                Stock Health & Breakdown
+              </h3>
+              <div className="inline-flex items-center bg-[#F4F5F6] p-0.5 rounded-lg border border-[#EAECEF]">
+                {[
+                  { id: "health", label: "All Stock" },
+                  {
+                    id: "attention",
+                    label: `Needs Attention (${stats?.attention_items?.length || 0})`,
+                  },
+                  { id: "movements", label: "Recent Activity" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      activeTab === tab.id
+                        ? "bg-white text-gray-900 shadow-xs"
+                        : "text-gray-500 hover:text-gray-800"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <Link
-              to="/inventory"
+              to={activeTab === "movements" ? "/movements" : "/inventory"}
               className="text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors flex items-center gap-1 group"
             >
-              Manage Inventory
+              {activeTab === "movements" ? "View All Movements" : "Manage Inventory"}
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
-          <div className="flex-1 p-5">
-            {stats?.stock_distribution?.length > 0 ? (
-              <div className="space-y-4">
-                {stats.stock_distribution.map((item, idx) => {
-                  const maxQty = Math.max(
-                    ...stats.stock_distribution.map((d) => d.quantity),
-                    1
-                  );
-                  const percentage = (item.quantity / maxQty) * 100;
 
-                  return (
-                    <div key={idx}>
-                      <div className="flex justify-between items-end mb-1.5">
-                        <span className="text-sm font-medium text-gray-800 truncate max-w-[70%]">
-                          {item.name}
-                        </span>
-                        <span className="text-xs font-medium text-gray-500 tabular-nums">
-                          {item.quantity.toLocaleString()} units
-                        </span>
+          {/* Warehouse Unit & Valuation Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF] bg-[#FAFAFA] border-b border-[#EAECEF]">
+            <div className="px-4 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                On Hand
+              </p>
+              <p className="text-sm font-semibold text-gray-900 tabular-nums mt-0.5">
+                {(stats?.total_units ?? 0).toLocaleString()} units
+              </p>
+            </div>
+            <div className="px-4 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                Available
+              </p>
+              <p className="text-sm font-semibold text-emerald-700 tabular-nums mt-0.5">
+                {(stats?.available_units ?? 0).toLocaleString()} units
+              </p>
+            </div>
+            <div className="px-4 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                Reserved
+              </p>
+              <p
+                className={`text-sm font-semibold tabular-nums mt-0.5 ${
+                  (stats?.reserved_units ?? 0) > 0 ? "text-amber-700" : "text-gray-700"
+                }`}
+              >
+                {(stats?.reserved_units ?? 0).toLocaleString()} units
+              </p>
+            </div>
+            <div className="px-4 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                Est. Stock Value
+              </p>
+              <p className="text-sm font-semibold text-gray-900 tabular-nums mt-0.5">
+                {formatCurrency(stats?.total_stock_value)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex-1 p-5">
+            {activeTab === "movements" ? (
+              stats?.recent_movements?.length > 0 ? (
+                <div className="divide-y divide-[#EAECEF]">
+                  {stats.recent_movements.map((move) => {
+                    const style = MOVEMENT_STYLES[move.type] || MOVEMENT_STYLES.ADJUST;
+                    const Icon = style.Icon;
+                    return (
+                      <div
+                        key={move.id}
+                        className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${style.badgeClass}`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-gray-900 truncate">
+                              {move.product_name}
+                            </p>
+                            <p className="text-xs text-gray-500 truncate">
+                              <span className="font-mono">{move.sku || "NO-SKU"}</span>
+                              {move.reference_id ? ` · Ref: ${move.reference_id}` : ""}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${style.badgeClass}`}
+                          >
+                            {style.prefix}
+                            {move.quantity.toLocaleString()}
+                          </span>
+                          <p className="text-[11px] text-gray-400 mt-0.5 tabular-nums">
+                            {formatMovementTime(move.created_at)}
+                          </p>
+                        </div>
                       </div>
-                      <div className="h-1.5 w-full bg-[#F4F5F6] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#141517] rounded-full transition-all duration-700 ease-out"
-                          style={{ width: `${percentage}%` }}
-                        />
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center py-10">
+                  <RefreshCcw className="h-8 w-8 text-gray-300 mb-2" />
+                  <p className="text-gray-500 text-sm font-medium">
+                    No stock movements logged yet.
+                  </p>
+                  <p className="text-gray-400 text-xs mt-1">
+                    Receipts, shipments, and manual adjustments will appear here.
+                  </p>
+                </div>
+              )
+            ) : (() => {
+              const items =
+                activeTab === "attention"
+                  ? stats?.attention_items || []
+                  : stats?.stock_distribution || [];
+
+              if (items.length === 0) {
+                return activeTab === "attention" ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-10">
+                    <CheckCircle2 className="h-8 w-8 text-emerald-500 mb-2" />
+                    <p className="text-gray-700 text-sm font-medium">
+                      All tracked SKUs are above alert thresholds.
+                    </p>
+                    <p className="text-gray-400 text-xs mt-1">
+                      Zero low-stock or out-of-stock items right now.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-10">
+                    <Package className="h-8 w-8 text-gray-300 mb-2" />
+                    <p className="text-gray-400 text-sm">
+                      No stock data available yet.
+                    </p>
+                  </div>
+                );
+              }
+
+              const maxQty = Math.max(...items.map((d) => d.quantity || 0), 1);
+
+              return (
+                <div className="space-y-4">
+                  {items.map((item) => {
+                    const statusStyle =
+                      STOCK_STATUS_STYLES[item.status] || STOCK_STATUS_STYLES.HEALTHY;
+                    const available = item.available ?? item.quantity ?? 0;
+                    const reserved = item.reserved ?? 0;
+                    const totalQty = item.quantity ?? 0;
+                    const totalPct = Math.min((totalQty / maxQty) * 100, 100);
+                    const availWithinBar =
+                      totalQty > 0 ? Math.min((available / totalQty) * 100, 100) : 0;
+
+                    return (
+                      <div key={item.product_id || item.name} className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-sm font-medium text-gray-900 truncate">
+                              {item.name}
+                            </span>
+                            {item.sku && (
+                              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F4F5F6] text-gray-600 border border-[#EAECEF] shrink-0">
+                                {item.sku}
+                              </span>
+                            )}
+                            <span
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${statusStyle.badgeClass}`}
+                            >
+                              {statusStyle.label}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-xs tabular-nums shrink-0">
+                            <span className="text-gray-700 font-semibold">
+                              {available.toLocaleString()} avail
+                              {reserved > 0 ? (
+                                <span className="text-amber-700 font-medium">
+                                  {" "}
+                                  · {reserved.toLocaleString()} res
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="text-gray-400">
+                              / {totalQty.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="h-2 w-full bg-[#F4F5F6] rounded-full overflow-hidden">
+                          <div
+                            className="h-full flex rounded-full overflow-hidden transition-all duration-700 ease-out"
+                            style={{ width: `${totalPct}%` }}
+                          >
+                            <div
+                              className={`h-full ${statusStyle.barClass}`}
+                              style={{ width: `${availWithinBar}%` }}
+                            />
+                            {reserved > 0 && (
+                              <div
+                                className="h-full bg-amber-300"
+                                style={{ width: `${100 - availWithinBar}%` }}
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-gray-500 tabular-nums">
+                          <span>
+                            Alert threshold: {item.threshold ?? 10} units
+                          </span>
+                          <span>
+                            {item.share_pct ?? 0}% of warehouse ·{" "}
+                            {formatCurrency(item.stock_value)}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="h-full flex flex-col items-center justify-center text-center py-10">
-                <Package className="h-8 w-8 text-gray-300 mb-2" />
-                <p className="text-gray-400 text-sm">
-                  No stock data available yet.
-                </p>
-              </div>
-            )}
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
         </div>
 
